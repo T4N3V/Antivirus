@@ -20,6 +20,7 @@ public class AntivirusAlgoInJavaTest {
             assertFalse(scanner.containsVirus(clean.toString()), "a missing signature should produce a clean result");
             assertTrue(scanner.containsVirus(infected.toString()), "repeated scans must not retain counters");
             assertInvalidReloadKeepsPreviousPatterns(scanner, definitions, infected, clean);
+            assertEmptyDefinitionFileKeepsPreviousPatterns(scanner, definitions, infected, clean);
 
             assertInvalidLineNumber(definitions, "0/alpha\n");
             assertInvalidLineNumber(definitions, "-1/alpha\n");
@@ -49,6 +50,21 @@ public class AntivirusAlgoInJavaTest {
             return;
         }
         throw new AssertionError("malformed replacement definitions must be rejected");
+    }
+
+    private static void assertEmptyDefinitionFileKeepsPreviousPatterns(
+            AntivirusAlgoInJava scanner, Path definitions, Path infected, Path clean) throws Exception {
+        Files.write(definitions, new byte[0]);
+        try {
+            scanner.readPattern(definitions.toString());
+        } catch (IOException expected) {
+            assertTrue(scanner.containsVirus(infected.toString()),
+                    "an empty reload must preserve the previous infected result");
+            assertFalse(scanner.containsVirus(clean.toString()),
+                    "an empty reload must preserve the previous clean result");
+            return;
+        }
+        throw new AssertionError("empty definition files must be rejected");
     }
 
     private static void assertInvalidLineNumber(Path definitions, String definition) throws Exception {
