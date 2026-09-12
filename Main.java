@@ -43,6 +43,10 @@ class AntivirusAlgoInJava {
             }
         }
 
+        if (loadedSignatures.isEmpty()) {
+            throw new IOException("Definition file must contain at least one signature");
+        }
+
         signatures.clear();
         signatures.putAll(loadedSignatures);
     }
