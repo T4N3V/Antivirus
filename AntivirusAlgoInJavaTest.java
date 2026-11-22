@@ -14,6 +14,16 @@ public class AntivirusAlgoInJavaTest {
             Files.write(clean, "alpha marker\nmiddle\nmissing marker\n".getBytes("UTF-8"));
 
             AntivirusAlgoInJava scanner = new AntivirusAlgoInJava();
+            assertScanRequiresDefinitions(scanner, infected);
+            Files.write(definitions, new byte[0]);
+            try {
+                scanner.readPattern(definitions.toString());
+                throw new AssertionError("empty initial definitions must be rejected");
+            } catch (IOException expected) {
+                assertScanRequiresDefinitions(scanner, infected);
+            }
+
+            Files.write(definitions, "1/alpha\n3/omega\n".getBytes("UTF-8"));
             scanner.readPattern(definitions.toString());
 
             assertTrue(scanner.containsVirus(infected.toString()), "all signatures should be detected");
@@ -35,6 +45,18 @@ public class AntivirusAlgoInJavaTest {
             Files.deleteIfExists(infected);
             Files.deleteIfExists(clean);
         }
+    }
+
+    private static void assertScanRequiresDefinitions(
+            AntivirusAlgoInJava scanner, Path input) throws Exception {
+        try {
+            scanner.containsVirus(input.toString());
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage().contains("No signatures loaded"),
+                    "an unconfigured scan should explain that definitions are required");
+            return;
+        }
+        throw new AssertionError("scanning without loaded definitions must fail, not report clean");
     }
 
     private static void assertInvalidReloadKeepsPreviousPatterns(

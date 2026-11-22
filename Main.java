@@ -52,6 +52,10 @@ class AntivirusAlgoInJava {
     }
 
     boolean containsVirus(String filename) throws IOException {
+        if (signatures.isEmpty()) {
+            throw new IOException("No signatures loaded; load valid definitions before scanning");
+        }
+
         int matchedSignatures = 0;
         int currentLine = 0;
 
