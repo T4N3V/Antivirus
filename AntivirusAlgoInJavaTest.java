@@ -40,11 +40,24 @@ public class AntivirusAlgoInJavaTest {
             Files.write(definitions, "1/alpha\n".getBytes("UTF-8"));
             scanner.readPattern(definitions.toString());
             assertTrue(scanner.containsVirus(infected.toString()), "line 1 must remain a valid target");
+            assertSuccessfulReloadReplacesPreviousPatterns(scanner, definitions, infected, clean);
         } finally {
             Files.deleteIfExists(definitions);
             Files.deleteIfExists(infected);
             Files.deleteIfExists(clean);
         }
+    }
+
+    private static void assertSuccessfulReloadReplacesPreviousPatterns(
+            AntivirusAlgoInJava scanner, Path definitions, Path infected, Path replacement) throws Exception {
+        Files.write(definitions, "2/replacement\n".getBytes("UTF-8"));
+        Files.write(replacement, "unrelated\nreplacement marker\n".getBytes("UTF-8"));
+        scanner.readPattern(definitions.toString());
+
+        assertTrue(scanner.containsVirus(replacement.toString()),
+                "a successful reload must discard old signatures, not merge them");
+        assertFalse(scanner.containsVirus(infected.toString()),
+                "a successful reload must stop detecting the previous pattern");
     }
 
     private static void assertScanRequiresDefinitions(
@@ -135,3 +148,4 @@ public class AntivirusAlgoInJavaTest {
         assertTrue(!condition, message);
     }
 }
+
