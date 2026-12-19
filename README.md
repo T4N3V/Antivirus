@@ -114,6 +114,23 @@ output.
 ## Repository status
 
 This repository is best treated as a compact learning exercise rather than a
-security product. A future code change could make the file paths portable,
-validate malformed definition lines, expose errors clearly, and add automated
-tests.
+security product. The default branch still has the hard-coded paths, suppressed
+definition-loading errors, raw collections, and missing automated checks
+described above.
+
+## Related unmerged work
+
+[Draft PR #2](https://github.com/T4N3V/Antivirus/pull/2) proposes portable
+checkout-relative defaults with optional command-line paths, try-with-resources,
+definition validation, per-scan state, a dependency-free regression test, and a
+Temurin JDK 11 workflow. That draft remains unmerged, so none of those changes
+are claimed as behavior of the default branch or of this documentation PR.
+
+If PR #2 is accepted, this README should be reconciled in the same review so
+that its setup, testing, limitations, and repository-status sections describe
+the merged source rather than the current `main` implementation.
+
+## License
+
+No license file is currently included.
+
